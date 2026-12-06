@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FatBurn">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>FatBurn</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--g:#1f6f4a;--g2:#d4f5e2;--o:#ef7d3c;--bg:#f6f8f5;--card:#fff;--line:#e3e8e4;--t:#18201b;--m:#5d6962}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--t);font-family:Inter,system-ui,sans-serif;font-size:15px}
+h1,h2,.num{font-family:'Space Grotesk',sans-serif}
+button{font-family:inherit;font-size:15px;cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px}
+.top h1{margin:0;font-size:24px}.muted{color:var(--m);font-size:13px}
+.hero{background:var(--g);color:#fff;border-radius:24px;padding:20px;display:flex;gap:20px;align-items:center}
+.ring{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.ring>div{width:96px;height:96px;border-radius:50%;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num{font-size:26px;font-weight:700}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.macros div{background:#eef2ed;border-radius:14px;padding:10px}.macros b{display:block;font-size:16px}
+.sec{font-weight:600;font-size:16px;margin:20px 0 8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.item .f{flex:1;min-width:0}.item .f b{display:block}.item .f span{color:var(--m);font-size:13px}
+.x{border:0;background:none;width:44px;height:44px;color:var(--m);font-size:20px}
+.btn{height:52px;border-radius:26px;border:0;background:var(--g);color:#fff;font-weight:600;padding:0 20px}
+.btn.o{background:var(--o)}.btn.w{background:#fff;color:var(--t);border:1px solid #b9c4bc}
+.btn:disabled{opacity:.5}
+.actions{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.actions>div{display:flex;gap:10px;pointer-events:auto;max-width:520px;width:100%;padding:0 16px}
+.round{width:56px;height:56px;border-radius:28px;border:1px solid #b9c4bc;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.actions .btn{flex:1;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;height:60px;border:0;background:none;color:var(--m);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button.on{color:var(--g);font-weight:600}
+input,select{width:100%;height:48px;border:1px solid #c9d2cb;border-radius:12px;padding:0 12px;font-size:16px;font-family:inherit;background:#fff}
+label{display:block;font-size:13px;color:var(--m);margin:12px 0 4px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}.sheet>div{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{height:44px;padding:0 14px;border-radius:22px;border:1px solid #b9c4bc;background:#fff}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.big{font-size:36px;font-weight:700}
+.q{background:#fff4ec;border:1px solid #f3c9ad;border-radius:16px;padding:14px;margin:12px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;border-bottom:1px solid #c9d2cb}
+.bars div{flex:1;border-radius:6px 6px 0 0;background:var(--g);min-height:2px}
+.days{display:flex;gap:8px;font-size:12px;color:var(--m);text-align:center;margin-top:4px}.days span{flex:1}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.spin{width:36px;height:36px;border:4px solid var(--g2);border-top-color:var(--g);border-radius:50%;animation:s 1s linear infinite;margin:20px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.foot{text-align:center;color:var(--m);font-size:12px;margin-top:24px}
+#reader{width:100%;border-radius:16px;overflow:hidden}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- PROFIL / START -->
+<section id="v-profil" class="hide">
+<div class="top"><h1>Profil</h1></div>
+<p class="muted" id="profIntro">Completează o dată, ca să calculăm câte calorii îți trebuie pe zi.</p>
+<div class="row"><div><label>Sex</label><select id="pSex"><option value="m">Bărbat</option><option value="f">Femeie</option></select></div>
+<div><label>Vârsta</label><input id="pAge" type="number" inputmode="numeric" placeholder="ani"></div></div>
+<div class="row"><div><label>Înălțime (cm)</label><input id="pH" type="number" inputmode="numeric"></div>
+<div><label>Greutate (kg)</label><input id="pW" type="number" inputmode="decimal"></div></div>
+<label>Cât te miști</label>
+<select id="pAct"><option value="1.2">Puțin (birou, mașină)</option><option value="1.375">Ușor (plimbări)</option><option value="1.55" selected>Mediu (muncă fizică / sport 3x)</option><option value="1.725">Mult (sport zilnic)</option></select>
+<label>Scop</label>
+<select id="pGoal"><option value="-500">Slăbit (~0,5 kg pe săptămână)</option><option value="-250">Slăbit încet</option><option value="0">Mențin greutatea</option></select>
+<label>Sau ținta mea zilnică (kcal, opțional)</label><input id="pTarget" type="number" inputmode="numeric" placeholder="calculat automat">
+<div style="margin-top:20px"><button class="btn" style="width:100%" onclick="saveProfile()">Salvează</button></div>
+<p class="muted" id="profCalc" style="margin-top:12px"></p>
+<div class="foot">Valorile sunt estimative. Pentru o dietă strictă sau probleme de sănătate, vorbește cu un medic.</div>
+</section>
+
+<!-- ACASA -->
+<section id="v-acasa">
+<div class="top"><div><div class="muted" id="today"></div><h1>Azi</h1></div></div>
+<div class="hero"><div class="ring" id="ring"><div><span class="num" id="left">0</span><span style="font-size:12px;color:var(--g2)" id="leftLbl">rămase</span></div></div>
+<div><div><span style="color:var(--g2)">Țintă</span> <b id="tgt">0</b> kcal</div><div style="margin-top:6px"><span style="color:var(--g2)">Mâncat</span> <b id="eaten">0</b> kcal</div></div></div>
+<div class="macros"><div><span class="muted">Proteine</span><b id="mP">0 g</b></div><div><span class="muted">Carbohidrați</span><b id="mC">0 g</b></div><div><span class="muted">Grăsimi</span><b id="mF">0 g</b></div></div>
+<div class="sec">Mesele de azi</div>
+<div id="list"></div>
+</section>
+
+<!-- TABEL -->
+<section id="v-tabel" class="hide">
+<div class="top"><h1>Tabel calorii</h1></div>
+<input id="search" placeholder="Caută: banană, ciocolată, struguri…" oninput="renderTable()">
+<p class="muted">Calorii la 100 g. Apasă pe un aliment ca să alegi cantitatea și să-l adaugi la azi.</p>
+<div id="table"></div>
+</section>
+
+<!-- ISTORIC -->
+<section id="v-istoric" class="hide">
+<div class="top"><h1>Istoric</h1></div>
+<div class="card"><div class="muted" id="avg"></div><div class="bars" id="bars" style="margin-top:12px"></div><div class="days" id="days"></div>
+<div class="muted" style="margin-top:8px"><span style="color:var(--o)">■</span> peste țintă</div></div>
+<div class="sec">Zilele trecute</div><div id="hist"></div>
+</section>
+
+</div>
+
+<div class="actions" id="actions"><div>
+<button class="round" aria-label="Scanează cod de bare" onclick="openScan()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#18201b" stroke-width="2" aria-hidden="true"><path d="M3 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"/></svg></button>
+<button class="round" aria-label="Spune sau scrie ce ai mâncat" onclick="openVoice()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#18201b" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+<button class="btn o" onclick="document.getElementById('cam').click()">📷 Poză farfurie</button>
+</div></div>
+<input id="cam" type="file" accept="image/*" capture="environment" class="hide" onchange="onPhoto(this)">
+
+<nav>
+<button id="n-acasa" class="on" onclick="go('acasa')">●<span>Acasă</span></button>
+<button id="n-tabel" onclick="go('tabel')">≡<span>Tabel</span></button>
+<button id="n-istoric" onclick="go('istoric')">▮<span>Istoric</span></button>
+<button id="n-profil" onclick="go('profil')">◉<span>Profil</span></button>
+</nav>
+
+<!-- SHEET: cantitate -->
+<div class="sheet" id="s-qty" onclick="if(event.target===this)close_('s-qty')"><div>
+<h2 id="qName" style="margin:0 0 4px"></h2><div class="muted" id="qPer"></div>
+<div class="chips" id="qChips"></div>
+<label>Altă cantitate (grame)</label><input id="qG" type="number" inputmode="decimal" oninput="qUpd()">
+<div style="text-align:center;margin:16px 0"><span class="big num" id="qK">0</span> kcal</div>
+<div class="row"><button class="btn w" onclick="close_('s-qty')">Renunță</button><button class="btn" onclick="qAdd()">Adaugă la azi</button></div>
+</div></div>
+
+<!-- SHEET: rezultat AI -->
+<div class="sheet" id="s-ai"><div>
+<div id="aiBody"></div>
+</div></div>
+
+<!-- SHEET: voce/text -->
+<div class="sheet" id="s-voice" onclick="if(event.target===this)close_('s-voice')"><div>
+<h2 style="margin:0 0 8px">Ce ai mâncat?</h2>
+<p class="muted">Spune sau scrie, de ex. „două ouă ochiuri, o felie de pâine și o cafea cu lapte”.</p>
+<textarea id="vText" style="width:100%;min-height:90px;border:1px solid #c9d2cb;border-radius:12px;padding:12px;font:inherit;font-size:16px"></textarea>
+<div class="row" style="margin-top:12px"><button class="btn w" id="micBtn" onclick="listen()">🎤 Vorbește</button><button class="btn" onclick="sendText()">Calculează</button></div>
+</div></div>
+
+<!-- SHEET: scanare -->
+<div class="sheet" id="s-scan"><div>
+<h2 style="margin:0 0 8px">Scanează codul de bare</h2>
+<div id="reader"></div>
+<label>Sau introdu codul de mână</label>
+<div class="row"><input id="code" inputmode="numeric"><button class="btn" style="flex:none" onclick="lookup(document.getElementById('code').value)">Caută</button></div>
+<p class="muted" id="scanMsg"></p>
+<button class="btn w" style="width:100%;margin-top:8px" onclick="stopScan()">Închide</button>
+</div></div>
+
+<script>
+const API='https://eewonbzybdlklkfjferr.supabase.co/functions/v1/analiza-masa';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVld29uYnp5YmRsa2xrZmpmZXJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3ODIzNTEsImV4cCI6MjEwODM1ODM1MX0._LqFWC7xS91Cp-7IjQZaMOFSVSFUS2WyGM8KCProBs0';
+
+// [nume, kcal/100g, proteine, carbo, grasimi, grame per bucata (optional), nume bucata]
+const FOODS=[
+['Banană',89,1.1,23,0.3,120,'1 banană'],['Măr',52,0.3,14,0.2,180,'1 măr'],['Struguri',69,0.7,18,0.2,null],['Portocală',47,0.9,12,0.1,150,'1 portocală'],['Pară',57,0.4,15,0.1,170,'1 pară'],['Căpșuni',32,0.7,8,0.3,null],['Cireșe',63,1.1,16,0.2,null],['Prune',46,0.7,11,0.3,null],['Pepene roșu',30,0.6,8,0.2,null],['Kiwi',61,1.1,15,0.5,75,'1 kiwi'],['Mandarină',53,0.8,13,0.3,80,'1 mandarină'],['Avocado',160,2,9,15,150,'1 avocado'],['Lămâie',29,1.1,9,0.3,null],
+['Nuci',654,15,14,65,null],['Migdale',579,21,22,50,null],['Alune de pădure',628,15,17,61,null],['Arahide',567,26,16,49,null],['Semințe floarea-soarelui',584,21,20,51,null],['Stafide',299,3,79,0.5,null],['Curmale',282,2.5,75,0.4,null],
+['Ciocolată neagră 70%',598,7.8,46,43,null],['Ciocolată cu lapte',535,7.7,59,30,null],['Zahăr',387,0,100,0,5,'1 linguriță'],['Miere',304,0.3,82,0,20,'1 lingură'],['Gem',250,0.4,62,0.1,null],['Biscuiți',480,6,68,20,null],['Napolitane',520,6,62,27,null],['Înghețată',207,3.5,24,11,null],
+['Pâine albă',265,9,49,3.2,35,'1 felie'],['Pâine integrală',247,13,41,3.4,35,'1 felie'],['Orez fiert',130,2.7,28,0.3,null],['Paste fierte',158,5.8,31,0.9,null],['Cartofi fierți',87,1.9,20,0.1,null],['Cartofi prăjiți',312,3.4,41,15,null],['Mămăligă',85,2,18,0.5,null],['Fulgi de ovăz',389,17,66,7,null],
+['Ou',155,13,1.1,11,55,'1 ou'],['Piept de pui (gătit)',165,31,0,3.6,null],['Pulpă de pui (gătită)',209,26,0,11,null],['Carne de porc (cotlet)',242,27,0,14,null],['Carne de vită',250,26,0,15,null],['Somon',208,20,0,13,null],['Ton în apă (conservă)',116,26,0,1,null],
+['Lapte 1,5%',47,3.4,5,1.5,250,'1 cană'],['Lapte 3,5%',64,3.3,4.8,3.5,250,'1 cană'],['Iaurt 3,5%',61,3.5,4.7,3.3,140,'1 pahar'],['Smântână 20%',204,2.5,3.5,20,null],['Brânză telemea',264,18,1,21,null],['Cașcaval',356,25,2,27,null],['Brânză de vaci',110,13,3.5,5,null],['Unt',717,0.9,0.1,81,10,'1 porție'],['Ulei',884,0,0,100,15,'1 lingură'],
+['Roșii',18,0.9,3.9,0.2,null],['Castraveți',15,0.7,3.6,0.1,null],['Ardei',26,1,6,0.3,null],['Ceapă',40,1.1,9,0.1,null],['Morcov',41,0.9,10,0.2,null],['Varză',25,1.3,6,0.1,null],['Salată verde',15,1.4,2.9,0.2,null],['Broccoli',34,2.8,7,0.4,null],['Ciuperci',22,3.1,3.3,0.3,null],['Fasole boabe fiartă',127,8.7,23,0.5,null],
+['Coca-Cola',42,0,10.6,0,330,'1 doză'],['Suc de portocale',45,0.7,10,0.2,250,'1 pahar'],['Bere',43,0.5,3.6,0,500,'1 halbă'],['Vin roșu',85,0.1,2.6,0,150,'1 pahar'],['Cafea neagră',2,0.1,0,0,null],['Pizza',266,11,33,10,null]
+];
+
+let S=load();
+function load(){try{return JSON.parse(localStorage.getItem('calorii')||'{}')}catch(e){return{}}}
+function save(){try{localStorage.setItem('calorii',JSON.stringify(S))}catch(e){}}
+S.days=S.days||{};
+const dk=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const R=n=>Math.round(n||0);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function target(){const p=S.profile;if(!p)return 2000;if(p.target)return +p.target;
+ const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161);const t=bmr*p.act+(+p.goal);
+ return R(Math.max(t,p.sex==='m'?1500:1200));}
+
+function go(v){['acasa','tabel','istoric','profil'].forEach(x=>{$('v-'+x).classList.toggle('hide',x!==v);$('n-'+x).classList.toggle('on',x===v)});
+ $('actions').classList.toggle('hide',v==='profil');
+ if(v==='acasa')renderHome();if(v==='tabel')renderTable();if(v==='istoric')renderHist();if(v==='profil')fillProfile();window.scrollTo(0,0)}
+
+function mealName(){const h=new Date().getHours();return h<11?'Mic dejun':h<16?'Prânz':h<19?'Gustare':'Cină'}
+function addEntry(e){const k=dk();(S.days[k]=S.days[k]||[]).push({...e,t:Date.now(),meal:mealName()});save();renderHome()}
+
+function renderHome(){
+ const d=new Date();$('today').textContent=d.toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'});
+ const L=S.days[dk()]||[];const sum=k=>L.reduce((a,e)=>a+(e[k]||0),0);
+ const T=target(),E=R(sum('kcal')),left=T-E,pct=Math.min(100,E/T*100);
+ $('tgt').textContent=T;$('eaten').textContent=E;$('left').textContent=Math.abs(left);$('leftLbl').textContent=left>=0?'rămase':'peste țintă';
+ $('ring').style.background=`conic-gradient(${left>=0?'#b8f0cf':'#ef7d3c'} 0 ${pct}%, rgba(255,255,255,.2) ${pct}% 100%)`;
+ $('mP').textContent=R(sum('p'))+' g';$('mC').textContent=R(sum('c'))+' g';$('mF').textContent=R(sum('f'))+' g';
+ $('list').innerHTML=L.length?L.map((e,i)=>`<div class="item"><div class="f"><b>${esc(e.name)}</b><span>${esc(e.meal)} · ${R(e.g)} g</span></div><b>${R(e.kcal)}</b><button class="x" aria-label="Șterge" onclick="del(${i})">×</button></div>`).join(''):'<p class="muted">Nimic încă. Fă o poză la farfurie, scanează un produs sau alege din Tabel.</p>';
+}
+function del(i){const k=dk();S.days[k].splice(i,1);save();renderHome()}
+
+// ---- tabel + cantitate
+function renderTable(){const q=$('search').value.trim().toLowerCase();
+ $('table').innerHTML=FOODS.map((f,i)=>[f,i]).filter(([f])=>!q||f[0].toLowerCase().includes(q)).map(([f,i])=>`<div class="item" onclick="openQty(${i})"><div class="f"><b>${f[0]}</b><span>P ${f[2]} · C ${f[3]} · G ${f[4]} (la 100 g)</span></div><b>${f[1]}</b><span class="muted">kcal</span></div>`).join('')||'<p class="muted">Nu l-am găsit. Folosește butonul 🎤 și scrie-l, îl calculează AI-ul.</p>'}
+let Q=null;
+function openQty(i){const f=FOODS[i];Q={name:f[0],k:f[1],p:f[2],c:f[3],f:f[4]};showQty(f[5],f[6])}
+function showQty(pc,pcName){$('qName').textContent=Q.name;$('qPer').textContent=`${Q.k} kcal la 100 g`;
+ const opts=[[10,'10 g'],[100,'100 g'],[250,'250 g'],[500,'½ kg'],[1000,'1 kg']];if(pc)opts.unshift([pc,pcName+` (~${pc} g)`]);
+ $('qChips').innerHTML=opts.map(([g,l])=>`<button class="chip" data-g="${g}" onclick="pick(${g})">${l}</button>`).join('');pick(pc||100);$('s-qty').classList.add('on')}
+function pick(g){$('qG').value=g;qUpd()}
+function qUpd(){const g=+$('qG').value||0;$('qK').textContent=R(Q.k*g/100);document.querySelectorAll('#qChips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.g===g))}
+function qAdd(){const g=+$('qG').value||0;if(!g)return;const r=g/100;addEntry({name:Q.name,g,kcal:Q.k*r,p:Q.p*r,c:Q.c*r,f:Q.f*r});close_('s-qty');go('acasa')}
+function close_(id){$(id).classList.remove('on')}
+
+// ---- AI (poza / text)
+let AI=null,LAST=null;
+async function callAI(body){
+ $('aiBody').innerHTML='<h2 style="margin:0">Analizez…</h2><div class="spin"></div><p class="muted" style="text-align:center">Durează câteva secunde.</p>';$('s-ai').classList.add('on');
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+KEY,apikey:KEY},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'Eroare');LAST=body;AI=d;AI.items=(d.items||[]).map(x=>({...x,base:x.grams||100}));renderAI()}
+ catch(e){$('aiBody').innerHTML=`<h2 style="margin:0 0 8px">Nu a mers</h2><p class="muted">${esc(e.message)}</p><button class="btn w" style="width:100%" onclick="close_('s-ai')">Închide</button>`}}
+function renderAI(){const it=AI.items;const tot=R(it.reduce((a,x)=>a+x.kcal,0));
+ $('aiBody').innerHTML=(it.length?`<div class="muted">AI-ul a găsit ${it.length} ${it.length===1?'aliment':'alimente'}</div><div><span class="big num">${tot}</span> kcal estimate</div>`:`<h2>N-am găsit mâncare</h2><p class="muted">${esc(AI.note||'')}</p>`)+
+ it.map((x,i)=>`<div class="item"><div class="f"><b>${esc(x.name)}</b><span>${R(x.kcal)} kcal</span></div><input style="width:84px;height:44px" type="number" inputmode="numeric" value="${R(x.grams)}" onchange="aiG(${i},this.value)" aria-label="grame"><span class="muted">g</span><button class="x" aria-label="Șterge" onclick="AI.items.splice(${i},1);renderAI()">×</button></div>`).join('')+
+ (AI.question?`<div class="q"><b>${esc(AI.question)}</b><div class="row" style="margin-top:10px"><button class="chip" onclick="ans('Nu')">Nu</button><button class="chip" onclick="ans('Puțin')">Puțin</button><button class="chip" onclick="ans('Mult')">Mult</button></div></div>`:'')+
+ `<p class="muted">Poți schimba gramele. Estimarea AI poate greși.</p><div class="row"><button class="btn w" onclick="close_('s-ai')">Renunță</button><button class="btn" ${it.length?'':'disabled'} onclick="aiSave()">Salvează masa</button></div>`}
+function aiG(i,v){const x=AI.items[i];const g=+v||0,r=g/(x.grams||1);x.kcal*=r;x.protein*=r;x.carbs*=r;x.fat*=r;x.grams=g;renderAI()}
+function ans(a){callAI({...LAST,answer:(AI.question||'')+' → '+a})}
+function aiSave(){AI.items.forEach(x=>addEntry({name:x.name,g:x.grams,kcal:x.kcal,p:x.protein,c:x.carbs,f:x.fat}));close_('s-ai');go('acasa')}
+
+function onPhoto(inp){const file=inp.files[0];inp.value='';if(!file)return;const img=new Image();
+ img.onload=()=>{const m=1024,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  callAI({image:c.toDataURL('image/jpeg',0.8).split(',')[1],mediaType:'image/jpeg'});URL.revokeObjectURL(img.src)};
+ img.src=URL.createObjectURL(file)}
+
+// ---- voce
+function openVoice(){$('vText').value='';$('s-voice').classList.add('on')}
+function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('micBtn').textContent='Folosește tastatura 🎤';$('vText').focus();return}
+ const r=new SR();r.lang='ro-RO';r.interimResults=true;$('micBtn').textContent='Ascult…';
+ r.onresult=e=>{$('vText').value=[...e.results].map(x=>x[0].transcript).join(' ')};r.onend=()=>{$('micBtn').textContent='🎤 Vorbește'};r.start()}
+function sendText(){const t=$('vText').value.trim();if(!t)return;close_('s-voice');callAI({text:t})}
+
+// ---- cod de bare (Open Food Facts)
+let scanner=null;
+function openScan(){$('s-scan').classList.add('on');$('scanMsg').textContent='';$('code').value='';
+ try{scanner=new Html5Qrcode('reader');scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},c=>{lookup(c)}).catch(()=>{$('scanMsg').textContent='Camera nu a pornit. Introdu codul de mână.'})}catch(e){$('scanMsg').textContent='Scanarea nu merge aici. Introdu codul de mână.'}}
+function stopScan(){if(scanner){scanner.stop().catch(()=>{});scanner=null}close_('s-scan')}
+async function lookup(code){code=String(code).replace(/\D/g,'');if(!code)return;$('scanMsg').textContent='Caut produsul…';
+ try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_quantity,product_quantity`);const d=await r.json();
+  const n=d.product&&d.product.nutriments;if(!n||n['energy-kcal_100g']==null){$('scanMsg').textContent='Produsul nu e în baza de date. Folosește 🎤 sau poza.';return}
+  stopScan();Q={name:(d.product.product_name||'Produs')+(d.product.brands?' ('+d.product.brands.split(',')[0]+')':''),k:+n['energy-kcal_100g'],p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0};
+  const sv=+d.product.serving_quantity||null;showQty(sv,'1 porție')}
+ catch(e){$('scanMsg').textContent='Fără internet sau eroare. Încearcă din nou.'}}
+
+// ---- istoric
+function renderHist(){const T=target(),arr=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const L=S.days[dk(d)]||[];arr.push([d,R(L.reduce((a,e)=>a+e.kcal,0))])}
+ const mx=Math.max(T,...arr.map(a=>a[1]));const filled=arr.filter(a=>a[1]>0);
+ $('avg').innerHTML=filled.length?`Media zilnică: <b style="color:var(--t)">${R(filled.reduce((a,b)=>a+b[1],0)/filled.length)} kcal</b> · țintă ${T}`:'Încă nu ai zile salvate.';
+ $('bars').innerHTML=arr.map(a=>`<div style="height:${a[1]/mx*100}%;background:${a[1]>T?'var(--o)':'var(--g)'}"></div>`).join('');
+ $('days').innerHTML=arr.map(a=>`<span>${['D','L','Ma','Mi','J','V','S'][a[0].getDay()]}</span>`).join('');
+ const keys=Object.keys(S.days).filter(k=>k!==dk()&&S.days[k].length).sort().reverse().slice(0,30);
+ $('hist').innerHTML=keys.map(k=>{const v=R(S.days[k].reduce((a,e)=>a+e.kcal,0));const d=new Date(k+'T12:00');return `<div class="item"><div class="f"><b>${d.toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'short'})}</b><span>${S.days[k].length} alimente</span></div><b style="color:${v>T?'#c2561b':'inherit'}">${v} kcal</b></div>`}).join('')||'<p class="muted">—</p>'}
+
+// ---- profil
+function fillProfile(){const p=S.profile||{};$('profIntro').classList.toggle('hide',!!S.profile);if(p.sex)$('pSex').value=p.sex;$('pAge').value=p.age||'';$('pH').value=p.h||'';$('pW').value=p.w||'';if(p.act)$('pAct').value=p.act;if(p.goal!=null)$('pGoal').value=p.goal;$('pTarget').value=p.target||'';$('profCalc').textContent=S.profile?`Ținta ta: ${target()} kcal pe zi.`:''}
+function saveProfile(){const p={sex:$('pSex').value,age:+$('pAge').value,h:+$('pH').value,w:+$('pW').value,act:+$('pAct').value,goal:+$('pGoal').value,target:+$('pTarget').value||null};
+ if(!p.target&&(!p.age||!p.h||!p.w)){$('profCalc').textContent='Completează vârsta, înălțimea și greutatea.';return}S.profile=p;save();go('acasa')}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+S.profile?go('acasa'):go('profil');
+</script>
+<div class="foot" style="padding-bottom:140px">FatBurn · v1</div>
+</body>
+</html>
